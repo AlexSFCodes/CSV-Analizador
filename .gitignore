@@ -9,3 +9,8 @@ coverage/
 !.env.example
 .DS_Store
 .playwright-mcp/
+/output/
+/tmp/
+/image.png
+/image-1.png
+/image-2.png

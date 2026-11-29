@@ -1,70 +1,67 @@
 # Consulta de clientes
 
-Aplicación para cargar clientes desde un CSV, consultar sus datos y revisar los
-errores de cada registro. El proyecto contiene dos aplicaciones:
+Aplicación web para cargar un CSV, consultar los clientes válidos y revisar las filas con errores. El frontend usa React, Vite y TypeScript. El backend usa Node.js, Express y TypeScript.
 
-- `api/`: backend con Node.js, Express y TypeScript.
-- `web/`: frontend con React, Vite y TypeScript.
+## Ejecutar la demo
 
-## Backend
+Necesitas **Node.js 24 o superior** y npm. Abre dos terminales en la raíz del repositorio.
 
-Desde la carpeta del proyecto, en PowerShell:
+**Terminal 1 · API**
 
 ```powershell
 cd api
+npm.cmd ci
 npm.cmd run dev
 ```
 
-Disponible en http://localhost:3000. La API recibe archivos en `POST /api/csv`
-y expone su estado en `GET /health`.
-
-Para servir también la interfaz desde esa misma dirección, compila primero el
-frontend con `npm.cmd install` y `npm.cmd run build` dentro de `web`. Express
-sirve automáticamente los archivos de `web/dist`.
-
-La carga acepta un único archivo `.csv` de hasta 5 MB, en el campo `file` de un
-formulario `multipart/form-data`. Más detalles en [api/README.md](api/README.md).
-
-## Frontend
-
-En otra terminal, desde la carpeta del proyecto:
+**Terminal 2 · Web**
 
 ```powershell
 cd web
+npm.cmd ci
 npm.cmd run dev
 ```
 
-Vite muestra la URL local al arrancar, normalmente http://localhost:5173. Mantén
-la API encendida en el puerto 3000: Vite redirige `/api` hacia el backend.
+Abre [http://localhost:5173](http://localhost:5173). Vite reenvía las peticiones a la API, que usa el puerto 3000. En macOS, Linux o CMD puedes usar `npm` en lugar de `npm.cmd`.
 
-La pantalla permite seleccionar o arrastrar un CSV, consultar clientes válidos,
-buscar por sus datos y revisar los errores y valores originales de cada fila.
-Los clientes se ordenan por edad, de menor a mayor, antes de paginar las tablas
-en grupos de 12 registros. La carga se procesa en memoria
-y los resultados permanecen en la pantalla hasta otra carga o una recarga de página.
+Para servir la interfaz y la API en [http://localhost:3000](http://localhost:3000), ejecuta `npm.cmd run build` en `web` y deja la API encendida.
+
+## Cargar y consultar clientes
+
+1. Pulsa **Subir archivo** o arrastra un CSV al área de carga.
+2. En **Clientes** verás las filas válidas en el mismo orden del archivo. La **Búsqueda general** permite buscar entre los datos del cliente, incluido su ID o ciudad.
+3. En **Buscar por**, elige **Edad: menor a mayor** para ordenar toda la lista. Deja el campo vacío para ver todas las edades o escribe un número para filtrar por edad exacta. Volver a **Búsqueda general** recupera el orden del CSV.
+4. En **Errores** puedes revisar el número de fila, el problema y los valores originales.
+
+Los resultados se paginan de 12 en 12 y permanecen en pantalla hasta que cargues otro archivo o recargues la página.
 
 ## Formato del CSV
 
-Usa UTF-8, comas como separador y estos encabezados:
+Usa un archivo `.csv` de hasta 5 MB, codificado en UTF-8 y separado por comas. La primera fila contiene los encabezados.
 
 ```csv
 id,nombre,email,ciudad,edad,extra
-1983,Luis Martínez,luis@correo.com,Guayaquil,34,
-1960,,maria@email.com,Loja,45,
+1001,Lucía Torres,lucia@example.com,Loja,41,
+1002,Diego Ruiz,diego@example.com,Quito,22,
+1003,,cliente@example.com,Cuenca,35,
 ```
 
-Las validaciones actuales exigen nombre, email y ciudad; un ID entero y una edad
-numérica finita. El valor `dato_invalido` en `extra` se registra como error. Las
-filas que pasan se convierten a los tipos de `CsvRow`; las demás conservan sus
-datos originales en los errores. Un archivo sin registros devuelve contadores cero.
+Este ejemplo devuelve dos clientes válidos y un error por nombre vacío en la fila 4. Al ordenar por edad, Diego aparece primero. También puedes probar el [CSV de ejemplo del repositorio](api/src/EXAMPLE/clientes.csv).
 
-## Instalación y comprobaciones
+La API exige nombre, correo y ciudad, un ID entero y una edad numérica finita. Dejar `extra` vacío está permitido. El valor `dato_invalido` en esa columna genera un error.
 
-Ejecuta `npm.cmd install` dentro de cada aplicación si necesitas reinstalar sus
-dependencias. Cada carpeta tiene su propio `package.json` y `package-lock.json`.
+## API y código fuente
 
-- En ambas aplicaciones: `npm.cmd run check` verifica los tipos de TypeScript.
-- En `api`: `npm.cmd run build` compila a `api/dist`; después, `npm.cmd start`
-  ejecuta el backend compilado.
-- En `web`: `npm.cmd run lint` revisa el código y `npm.cmd run build` verifica los
-  tipos y genera la compilación de producción en `web/dist`.
+| Ruta | Función |
+| --- | --- |
+| `GET /health` | Comprueba que Express responde. |
+| `POST /api/csv` | Recibe un archivo en el campo `file` de un formulario `multipart/form-data` y devuelve los totales, las filas válidas y los errores. |
+
+```powershell
+curl.exe -F "file=@api/src/EXAMPLE/clientes.csv" http://localhost:3000/api/csv
+```
+
+- [`api/`](api/README.md) recibe y valida el archivo, convierte las filas y devuelve JSON.
+- [`web/`](web/README.md) presenta las tablas y realiza la búsqueda, el ordenamiento y la paginación.
+
+Ejecuta `npm.cmd run check` en cada carpeta para verificar los tipos o `npm.cmd run build` para compilar. El frontend también dispone de `npm.cmd run lint`.

@@ -50,7 +50,12 @@
 .view-switch button { border: 1px solid transparent; border-radius: 6px; padding: 7px 12px; background: transparent; color: #6b7b73; display: flex; align-items: center; gap: 8px; font-size: .875rem; font-weight: 600; }
 .view-switch button[aria-pressed='true'] { background: #fff; color: #136e57; border-color: #dfe8e2; box-shadow: 0 1px 3px #204d1e08; }
 .view-switch button > span { font-size: .75rem; padding: 0 6px; background: #e9efeb; color: #5e7467; border-radius: 4px; }
-.search-box { border: 1px solid #dce5df; border-radius: 7px; display: flex; align-items: center; gap: 9px; padding: 9px 11px; width: min(100%, 350px); color: #87988e; }
+.results-search { display: flex; align-items: stretch; gap: 8px; width: min(100%, 490px); }
+.search-mode { position: relative; display: flex; }
+.search-mode::after { content: ''; position: absolute; right: 12px; top: calc(50% - 5px); width: 6px; height: 6px; border-right: 1.5px solid #49634f; border-bottom: 1.5px solid #49634f; transform: rotate(45deg); pointer-events: none; }
+.search-mode select { appearance: none; cursor: pointer; border: 1px solid #dce5df; border-radius: 7px; padding: 9px 28px 9px 10px; background: #fff; color: #253f31; font: inherit; font-size: .875rem; }
+.search-mode select:focus-visible { outline: 2px solid #279377; outline-offset: 2px; }
+.search-box { border: 1px solid #dce5df; border-radius: 7px; display: flex; flex: 1; min-width: 0; align-items: center; gap: 9px; padding: 9px 11px; color: #87988e; }
 .search-box svg { width: 17px; height: 17px; }
 .search-box input { border: 0; outline: none; background: transparent; min-width: 0; width: 100%; font-size: .875rem; color: #253f31; }
 .search-box:focus-within { border-color: #279377; box-shadow: 0 0 0 3px #27937716; }
@@ -101,7 +106,7 @@ tbody tr:hover { background: #fcfdfc; }
   .stat-card strong { font-size: 1.5rem; }
   .results-toolbar { align-items: stretch; flex-direction: column; gap: 13px; }
   .view-switch { align-self: flex-start; }
-  .search-box { width: 100%; }
+  .results-search { width: 100%; }
   .table-footer { flex-wrap: wrap; }
 }
 
@@ -120,6 +125,8 @@ tbody tr:hover { background: #fcfdfc; }
   .stat-card strong { margin: 0; }
   .results-heading { padding: 20px; }
   .results-toolbar { padding: 16px; }
+  .results-search { flex-direction: column; }
+  .search-mode select { width: 100%; }
   .pagination { gap: 10px; }
   .table-footer { padding: 14px 16px; }
   .pagination span { font-size: .75rem; }

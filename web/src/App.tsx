@@ -36,15 +36,26 @@ function App() {
   const [message, setMessage] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<'clients' | 'errors'>('clients')
   const [query, setQuery] = useState('')
+  const [searchByAge, setSearchByAge] = useState(false)
+  const [ageQuery, setAgeQuery] = useState('')
   const [page, setPage] = useState(1)
 
+  const isAgeSearch = activeTab === 'clients' && searchByAge
+  const activeQuery = isAgeSearch ? ageQuery : query
+
   const clients = useMemo(() => {
+    const rows = result?.rows ?? []
+    if (searchByAge) {
+      const ageText = ageQuery.trim()
+      const age = Number(ageText.replace(',', '.'))
+      return rows
+        .filter((row) => !ageText || row.edad === age)
+        .sort((a, b) => a.edad - b.edad)
+    }
+
     const search = normalize(query.trim())
-    // filter crea un arreglo nuevo; ordenar aquí conserva el original y ocurre antes de paginar.
-    return (result?.rows ?? [])
-      .filter((row) => !search || normalize(Object.values(row).join(' ')).includes(search))
-      .sort((a, b) => a.edad - b.edad)
-  }, [query, result])
+    return rows.filter((row) => !search || normalize(Object.values(row).join(' ')).includes(search))
+  }, [ageQuery, query, result, searchByAge])
 
   const errors = useMemo(() => {
     const search = normalize(query.trim())
@@ -76,6 +87,8 @@ function App() {
     setResult(null)
     setFileName(file.name)
     setQuery('')
+    setSearchByAge(false)
+    setAgeQuery('')
     setPage(1)
 
     try {
@@ -165,7 +178,7 @@ function App() {
 
         <section className="results-card" aria-labelledby="results-title" aria-busy={isUploading}>
           <div className="results-heading"><div><h2 id="results-title">Detalle de la carga</h2>
-            <p>{result ? 'Clientes ordenados por edad, de menor a mayor. Consulta también los errores encontrados.' : 'Aquí encontrarás los resultados de tu archivo.'}</p></div></div>
+            <p>{result ? 'Consulta los registros y errores de tu archivo.' : 'Aquí encontrarás los resultados de tu archivo.'}</p></div></div>
 
           {result ? <>
             <div className="results-toolbar">
@@ -175,15 +188,41 @@ function App() {
                 <button type="button" aria-pressed={activeTab === 'errors'} onClick={() => switchTab('errors')}>
                   Errores <span>{result.errors.length}</span></button>
               </div>
-              <label className="search-box"><Icon name="search" /><span className="sr-only">Buscar en los resultados</span>
-                <input type="search" placeholder="Buscar por nombre, correo, ciudad…" value={query}
-                  onChange={(event) => { setQuery(event.target.value); setPage(1) }} /></label>
+              <div className="results-search">
+                {activeTab === 'clients' && (
+                  <label className="search-mode">
+                    <span className="sr-only">Buscar por</span>
+                    <select value={searchByAge ? 'age' : 'general'} onChange={(event) => {
+                      setSearchByAge(event.target.value === 'age')
+                      setPage(1)
+                    }}>
+                      <option value="general">Búsqueda general</option>
+                      <option value="age">Edad: menor a mayor</option>
+                    </select>
+                  </label>
+                )}
+                <label className="search-box">
+                  <Icon name="search" />
+                  <span className="sr-only">{isAgeSearch ? 'Buscar por edad exacta' : 'Buscar en los resultados'}</span>
+                  <input
+                    type="search"
+                    inputMode={isAgeSearch ? 'decimal' : 'search'}
+                    placeholder={isAgeSearch ? 'Edad exacta (opcional)' : 'Buscar por nombre, correo, ciudad…'}
+                    value={activeQuery}
+                    onChange={(event) => {
+                      if (isAgeSearch) setAgeQuery(event.target.value)
+                      else setQuery(event.target.value)
+                      setPage(1)
+                    }}
+                  />
+                </label>
+              </div>
             </div>
 
             {total > 0 ? <div className="table-scroll" tabIndex={0} role="region" aria-label="Tabla de resultados">
               {activeTab === 'clients' ? <table>
                 <caption className="sr-only">Clientes válidos del archivo CSV</caption>
-                <thead><tr><th>ID</th><th>Cliente</th><th>Correo electrónico</th><th>Ciudad</th><th aria-sort="ascending">Edad</th><th>Extra</th></tr></thead>
+                <thead><tr><th>ID</th><th>Cliente</th><th>Correo electrónico</th><th>Ciudad</th><th aria-sort={isAgeSearch ? 'ascending' : undefined}>Edad</th><th>Extra</th></tr></thead>
                 <tbody>{clients.slice(offset, offset + PAGE_SIZE).map((row, index) => <tr key={`${row.id}-${offset + index}`}>
                   <td className="id-cell">{row.id}</td><td className="name-cell">{row.nombre}</td><td>{row.email}</td>
                   <td>{row.ciudad}</td><td>{row.edad}</td><td>{row.extra || <span className="muted">—</span>}</td>
@@ -200,8 +239,8 @@ function App() {
                 </tr>)}</tbody>
               </table>}
             </div> : <div className="empty-state compact"><Icon name={activeTab === 'clients' ? 'users' : 'check'} />
-              <h3>{query ? 'No encontramos coincidencias' : activeTab === 'errors' ? 'Sin errores encontrados' : 'No hay clientes para mostrar'}</h3>
-              <p>{query ? 'Prueba con otro nombre, correo o ciudad.' : result.totalRows === 0
+              <h3>{activeQuery.trim() ? 'No encontramos coincidencias' : activeTab === 'errors' ? 'Sin errores encontrados' : 'No hay clientes para mostrar'}</h3>
+              <p>{activeQuery.trim() ? (isAgeSearch ? 'Prueba con otra edad.' : 'Prueba con otro dato.') : result.totalRows === 0
                 ? 'El archivo no contiene registros de clientes.' : activeTab === 'clients'
                   ? 'Revisa los errores del archivo para corregir los registros.' : 'Los registros pasaron las validaciones actuales.'}</p></div>}
 
