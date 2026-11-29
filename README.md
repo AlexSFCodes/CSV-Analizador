@@ -65,3 +65,17 @@ curl.exe -F "file=@api/src/EXAMPLE/clientes.csv" http://localhost:3000/api/csv
 - [`web/`](web/README.md) presenta las tablas y realiza la búsqueda, el ordenamiento y la paginación.
 
 Ejecuta `npm.cmd run check` en cada carpeta para verificar los tipos o `npm.cmd run build` para compilar. El frontend también dispone de `npm.cmd run lint`.
+
+## Capturas de la aplicación
+
+**Carga del CSV y resumen**
+
+![Resumen con filas leídas, clientes válidos y filas con errores](docs/capturas/carga-csv.png)
+
+**Detalle de errores**
+
+![Tabla con el número de fila y el problema encontrado en el CSV](docs/capturas/errores-csv.png)
+
+**Búsqueda por ciudad**
+
+![Resultados de la búsqueda general con Quito como término](docs/capturas/busqueda-ciudad.png)
