@@ -1,6 +1,7 @@
-# LECTORCSV
+# Consulta de clientes
 
-El proyecto contiene dos aplicaciones independientes:
+Aplicación para cargar clientes desde un CSV, consultar sus datos y revisar los
+errores de cada registro. El proyecto contiene dos aplicaciones:
 
 - `api/`: backend con Node.js, Express y TypeScript.
 - `web/`: frontend con React, Vite y TypeScript.
@@ -14,11 +15,15 @@ cd api
 npm.cmd run dev
 ```
 
-Disponible en http://localhost:3000. Rutas iniciales: `GET /` y `GET /health`.
-Puedes agregar rutas en `api/src/app.ts`.
+Disponible en http://localhost:3000. La API recibe archivos en `POST /api/csv`
+y expone su estado en `GET /health`.
 
-El lector CSV tiene sus carpetas y archivos vacíos para implementarlo paso a paso.
-La estructura está descrita en [api/README.md](api/README.md).
+Para servir también la interfaz desde esa misma dirección, compila primero el
+frontend con `npm.cmd install` y `npm.cmd run build` dentro de `web`. Express
+sirve automáticamente los archivos de `web/dist`.
+
+La carga acepta un único archivo `.csv` de hasta 5 MB, en el campo `file` de un
+formulario `multipart/form-data`. Más detalles en [api/README.md](api/README.md).
 
 ## Frontend
 
@@ -29,8 +34,28 @@ cd web
 npm.cmd run dev
 ```
 
-Vite muestra la URL local al arrancar, normalmente http://localhost:5173.
-El componente principal está en `web/src/App.tsx`.
+Vite muestra la URL local al arrancar, normalmente http://localhost:5173. Mantén
+la API encendida en el puerto 3000: Vite redirige `/api` hacia el backend.
+
+La pantalla permite seleccionar o arrastrar un CSV, consultar clientes válidos,
+buscar por sus datos y revisar los errores y valores originales de cada fila.
+Las tablas se paginan en grupos de 12 registros. La carga se procesa en memoria
+y los resultados permanecen en la pantalla hasta otra carga o una recarga de página.
+
+## Formato del CSV
+
+Usa UTF-8, comas como separador y estos encabezados:
+
+```csv
+id,nombre,email,ciudad,edad,extra
+1983,Luis Martínez,luis@correo.com,Guayaquil,34,
+1960,,maria@email.com,Loja,45,
+```
+
+Las validaciones actuales exigen nombre, email y ciudad; un ID entero y una edad
+numérica finita. El valor `dato_invalido` en `extra` se registra como error. Las
+filas que pasan se convierten a los tipos de `CsvRow`; las demás conservan sus
+datos originales en los errores. Un archivo sin registros devuelve contadores cero.
 
 ## Instalación y comprobaciones
 
