@@ -39,7 +39,8 @@ la API encendida en el puerto 3000: Vite redirige `/api` hacia el backend.
 
 La pantalla permite seleccionar o arrastrar un CSV, consultar clientes válidos,
 buscar por sus datos y revisar los errores y valores originales de cada fila.
-Las tablas se paginan en grupos de 12 registros. La carga se procesa en memoria
+Los clientes se ordenan por edad, de menor a mayor, antes de paginar las tablas
+en grupos de 12 registros. La carga se procesa en memoria
 y los resultados permanecen en la pantalla hasta otra carga o una recarga de página.
 
 ## Formato del CSV

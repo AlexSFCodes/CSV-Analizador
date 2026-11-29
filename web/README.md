@@ -44,6 +44,7 @@ dentro de `api`. El directorio `web/dist` debe estar disponible en ambos casos.
 - Carga real mediante `POST /api/csv` y el campo `file`.
 - Resumen de filas leídas, clientes válidos y filas con errores.
 - Búsqueda por los datos del cliente y paginación de 12 resultados.
+- Clientes ordenados por edad, de menor a mayor, antes de aplicar la paginación.
 - Vista de incidencias con el contenido original de cada fila.
 - Mensajes de carga, archivos inválidos y problemas de conexión.
 
